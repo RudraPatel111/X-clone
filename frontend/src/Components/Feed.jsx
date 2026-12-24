@@ -1,17 +1,41 @@
+import { useState, useEffect } from 'react';
 import Post from './Post';
+import Composer from './Composer';
+import { request } from '../api';
 
-const mockPosts = [
-  { id: 1, name: 'Campus News', handle: 'campusnews', text: 'Welcome to the campus feed! #hello' },
-  { id: 2, name: 'Tech Club', handle: 'techclub', text: 'Hackathon registrations are open. #coding' },
-  { id: 3, name: 'Tech Club', handle: 'techclub', text: 'Anyone learning React? @campusnews' },
-];
+function Feed({ user, onOpenProfile, onOpenThread }) {
+  const [posts, setPosts] = useState([]);
+  const [tab, setTab] = useState('foryou');
+  const [error, setError] = useState('');
 
-function Feed() {
+  useEffect(() => {
+    request(`/posts/feed?tab=${tab}`)
+      .then(setPosts)
+      .catch((e) => setError(e.message));
+  }, [tab]);
+
+  async function addPost(text) {
+    try {
+      const newPost = await request('/posts', {
+        method: 'POST',
+        body: JSON.stringify({ text }),
+      });
+      setPosts([newPost, ...posts]);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
   return (
     <div>
-      <h2 className="feed-title">Home</h2>
-      {mockPosts.map((post) => (
-        <Post key={post.id} post={post} />
+      <div className="tabs">
+        <button className={tab === 'foryou' ? 'tab active-tab' : 'tab'} onClick={() => setTab('foryou')}>For you</button>
+        <button className={tab === 'following' ? 'tab active-tab' : 'tab'} onClick={() => setTab('following')}>Following</button>
+      </div>
+      <Composer onPost={addPost} />
+      {error && <p className="error">{error}</p>}
+      {posts.map((post) => (
+        <Post key={post.id} post={post} user={user} onOpenProfile={onOpenProfile} onOpenThread={onOpenThread} />
       ))}
     </div>
   );
