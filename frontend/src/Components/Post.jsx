@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { request } from '../api';
+import { timeAgo } from '../utils';
+import Avatar from './Avatar';
 import RichText from './RichText';
 
 function Post({ post, user, onOpenProfile, onOpenThread }) {
@@ -32,15 +34,18 @@ function Post({ post, user, onOpenProfile, onOpenThread }) {
 
   return (
     <article className="post">
-      <div className="avatar">{post.name[0].toUpperCase()}</div>
+      <Avatar name={post.name} handle={post.handle} />
       <div className="post-body">
         <div className="post-header">
           <span className="user-name link" onClick={() => onOpenProfile && onOpenProfile(post.handle)}>
             {post.name}
           </span>
           <span className="user-handle">@{post.handle}</span>
+          <span className="user-handle">· {timeAgo(post.createdAt)}</span>
         </div>
-        <p className="post-text clickable" onClick={openThread}><RichText text={post.text} /></p>
+        <p className="post-text clickable" onClick={openThread}>
+          <RichText text={post.text} />
+        </p>
         <div className="post-actions">
           <button className="action" onClick={openThread}>💬 {post.replyCount || 0}</button>
           <button className={liked ? 'action liked' : 'action'} onClick={toggleLike}>♥ {likes}</button>

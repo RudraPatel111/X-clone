@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react';
 import Post from './Post';
+import Avatar from './Avatar';
 import { request } from '../api';
 
-function Profile({ handle, user, onOpenProfile }) {
+function Profile({ handle, user, onOpenProfile, onOpenThread }) {
   const [profile, setProfile] = useState(null);
   const [following, setFollowing] = useState(false);
   const [followers, setFollowers] = useState(0);
 
   useEffect(() => {
+    setProfile(null);
     request(`/users/${handle}`)
       .then((p) => {
         setProfile(p);
@@ -27,13 +29,15 @@ function Profile({ handle, user, onOpenProfile }) {
     }
   }
 
-  if (!profile) return <p className="error">Loading...</p>;
+  if (!profile) {
+    return <p style={{ padding: 24, textAlign: 'center', color: '#536471' }}>Loading...</p>;
+  }
 
   return (
     <div>
       <h2 className="feed-title">{profile.name}</h2>
       <div className="profile-head">
-        <div className="avatar big">{profile.name[0].toUpperCase()}</div>
+        <Avatar name={profile.name} handle={profile.handle} big />
         <div className="profile-info">
           <div className="user-name">{profile.name}</div>
           <div className="user-handle">@{profile.handle}</div>
@@ -48,8 +52,11 @@ function Profile({ handle, user, onOpenProfile }) {
           </button>
         )}
       </div>
+      {profile.posts.length === 0 && (
+        <p style={{ padding: 32, textAlign: 'center', color: '#536471' }}>No posts yet.</p>
+      )}
       {profile.posts.map((post) => (
-        <Post key={post.id} post={post} user={user} onOpenProfile={onOpenProfile} />
+        <Post key={post.id} post={post} user={user} onOpenProfile={onOpenProfile} onOpenThread={onOpenThread} />
       ))}
     </div>
   );

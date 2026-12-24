@@ -9,6 +9,7 @@
 - Bookmarks screen, in-app notifications (likes, replies, follows)
 - Explore: search for users and posts, trending hashtags from real post data
 - Modular Express backend (routes and controllers separated), in-memory data store
+- Right sidebar with search, Today's News (static sample headlines), trending hashtags from real posts, and Who to follow
 
 ## Not implemented (honest status)
 - Repost, delete own post, edit profile, view counts, "Show N new posts"

@@ -7,11 +7,14 @@ function Feed({ user, onOpenProfile, onOpenThread }) {
   const [posts, setPosts] = useState([]);
   const [tab, setTab] = useState('foryou');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     request(`/posts/feed?tab=${tab}`)
       .then(setPosts)
-      .catch((e) => setError(e.message));
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
   }, [tab]);
 
   async function addPost(text) {
@@ -34,6 +37,14 @@ function Feed({ user, onOpenProfile, onOpenThread }) {
       </div>
       <Composer onPost={addPost} />
       {error && <p className="error">{error}</p>}
+      {loading && <p style={{ padding: 24, textAlign: 'center', color: '#536471' }}>Loading...</p>}
+      {!loading && posts.length === 0 && (
+        <p style={{ padding: 32, textAlign: 'center', color: '#536471' }}>
+          {tab === 'following'
+            ? 'Follow some accounts and their posts will show up here.'
+            : 'No posts yet. Be the first to post!'}
+        </p>
+      )}
       {posts.map((post) => (
         <Post key={post.id} post={post} user={user} onOpenProfile={onOpenProfile} onOpenThread={onOpenThread} />
       ))}

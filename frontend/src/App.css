@@ -63,6 +63,12 @@ textarea {
   top: 0;
   height: 100vh;
   align-self: flex-start;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.right::-webkit-scrollbar {
+  display: none;
 }
 
 .logo {
@@ -117,6 +123,16 @@ textarea {
   margin-top: 0;
   padding: 8px 18px;
   font-size: 15px;
+}
+
+.post-btn.outline {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid #cfd9de;
+}
+
+.post-btn.outline:hover {
+  background: var(--hover);
 }
 
 .post-btn:disabled {
@@ -382,6 +398,42 @@ textarea {
 .trend-count {
   color: var(--muted);
   font-size: 13px;
+}
+
+.news-title {
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.who-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.who-row:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.who-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.who-info {
+  min-width: 0;
+}
+
+.who-info .user-name,
+.who-info .user-handle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .login-page {
