@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { request } from '../api';
+import RichText from './RichText';
 
 function Post({ post, user, onOpenProfile, onOpenThread }) {
   const [liked, setLiked] = useState(post.likes.includes(user.handle));
@@ -39,7 +40,7 @@ function Post({ post, user, onOpenProfile, onOpenThread }) {
           </span>
           <span className="user-handle">@{post.handle}</span>
         </div>
-        <p className="post-text clickable" onClick={openThread}>{post.text}</p>
+        <p className="post-text clickable" onClick={openThread}><RichText text={post.text} /></p>
         <div className="post-actions">
           <button className="action" onClick={openThread}>💬 {post.replyCount || 0}</button>
           <button className={liked ? 'action liked' : 'action'} onClick={toggleLike}>♥ {likes}</button>

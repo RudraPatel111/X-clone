@@ -1,6 +1,6 @@
 const navItems = ['Home', 'Explore', 'Notifications', 'Grok', 'Bookmarks', 'Profile'];
 
-function LeftSidebar({ user, onLogout, page, onNavigate }) {
+function LeftSidebar({ user, onLogout, page, onNavigate, onCompose }) {
   return (
     <nav className="sidebar">
       <h2 className="logo">X</h2>
@@ -15,8 +15,8 @@ function LeftSidebar({ user, onLogout, page, onNavigate }) {
           </li>
         ))}
       </ul>
-      <button className="post-btn">Post</button>
-            <div className="user-pill" onClick={onLogout} title="Click to log out">
+      <button className="post-btn" onClick={onCompose}>Post</button>
+      <div className="user-pill" onClick={onLogout} title="Click to log out">
         <div className="avatar">{user.name[0].toUpperCase()}</div>
         <div>
           <div className="user-name">{user.name}</div>

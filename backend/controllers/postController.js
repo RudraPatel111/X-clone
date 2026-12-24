@@ -1,5 +1,5 @@
 const { users, posts, counters } = require('../data/store');
-const { addNotification } = require('../utils/notify');
+const { addNotification, notifyMentions } = require('../utils/notify');
 
 function withAuthor(post) {
   const author = users.find((u) => u.handle === post.handle);
@@ -32,6 +32,7 @@ function createPost(req, res) {
   }
   const post = { id: counters.post++, handle, text: text.trim(), likes: [], bookmarks: [], parentId: null, createdAt: Date.now() };
   posts.push(post);
+  notifyMentions(post.text, handle, post.id);
   res.status(201).json(withAuthor(post));
 }
 
@@ -89,6 +90,7 @@ function replyToPost(req, res) {
   }
   const reply = { id: counters.post++, handle, text: text.trim(), likes: [], bookmarks: [], parentId: parent.id, createdAt: Date.now() };
   posts.push(reply);
+  notifyMentions(reply.text, handle, reply.id);
   addNotification('reply', handle, parent.handle, parent.id);
   res.status(201).json(withAuthor(reply));
 }

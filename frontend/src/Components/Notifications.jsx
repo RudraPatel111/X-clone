@@ -5,6 +5,7 @@ const messages = {
   like: 'liked your post',
   reply: 'replied to your post',
   follow: 'followed you',
+  mention: 'mentioned you in a post',
 };
 
 function Notifications({ onOpenProfile, onOpenThread }) {
