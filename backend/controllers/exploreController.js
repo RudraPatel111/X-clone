@@ -1,43 +1,43 @@
-const { users, posts, notifications } = require('../data/store');
+const User = require('../models/User');
+const Post = require('../models/Post');
+const Notification = require('../models/Notification');
+const wrapAll = require('../utils/asyncHandler');
+const { safeUser, currentUser } = require('../utils/userHelpers');
+const { decoratePosts } = require('../utils/decorate');
 
-function search(req, res) {
-  const q = (req.query.q || '').toLowerCase().trim();
+function escapeRegex(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+async function search(req, res) {
+  const q = (req.query.q || '').trim();
   if (!q) return res.json({ users: [], posts: [] });
-  const foundUsers = users
-    .filter((u) => u.handle.toLowerCase().includes(q) || u.name.toLowerCase().includes(q))
-    .map(({ password, ...rest }) => rest);
-  const foundPosts = posts
-    .filter((p) => p.text.toLowerCase().includes(q))
-    .sort((a, b) => b.createdAt - a.createdAt)
-    .map((p) => {
-      const author = users.find((u) => u.handle === p.handle);
-      return { ...p, name: author ? author.name : p.handle };
-    });
-  res.json({ users: foundUsers, posts: foundPosts });
-}
 
-function trends(req, res) {
-  const counts = {};
-  posts.forEach((p) => {
-    const tags = p.text.match(/#\w+/g) || [];
-    tags.forEach((t) => {
-      const key = t.toLowerCase();
-      counts[key] = (counts[key] || 0) + 1;
-    });
+  const pattern = new RegExp(escapeRegex(q), 'i');
+  const users = await User.find({ $or: [{ handle: pattern }, { name: pattern }] }).limit(20);
+  const posts = await Post.find({ text: pattern }).sort({ createdAt: -1 }).limit(50);
+
+  res.json({
+    users: users.map(safeUser),
+    posts: await decoratePosts(posts),
   });
-  const list = Object.entries(counts)
-    .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 5);
+}
+
+async function trends(req, res) {
+  const rows = await Post.aggregate([
+    { $unwind: '$hashtags' },
+    { $group: { _id: '$hashtags', count: { $sum: 1 } } },
+    { $sort: { count: -1, _id: 1 } },
+    { $limit: 5 },
+  ]);
+  res.json(rows.map((r) => ({ tag: r._id, count: r.count })));
+}
+
+async function getNotifications(req, res) {
+  const me = await currentUser(req);
+  if (!me) return res.json([]);
+  const list = await Notification.find({ to: me.handle }).sort({ createdAt: -1 }).limit(100);
   res.json(list);
 }
 
-function getNotifications(req, res) {
-  const handle = req.headers['x-user-handle'];
-  const list = notifications
-    .filter((n) => n.to === handle)
-    .sort((a, b) => b.createdAt - a.createdAt);
-  res.json(list);
-}
-
-module.exports = { search, trends, getNotifications };
+module.exports = wrapAll({ search, trends, getNotifications });

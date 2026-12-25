@@ -6,6 +6,7 @@ const messages = {
   reply: 'replied to your post',
   follow: 'followed you',
   mention: 'mentioned you in a post',
+  repost: 'reposted your post',
 };
 
 function Notifications({ onOpenProfile, onOpenThread }) {

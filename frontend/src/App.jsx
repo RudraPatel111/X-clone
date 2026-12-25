@@ -110,7 +110,7 @@ function App() {
           )}
           {page === 'Bookmarks' && <Bookmarks user={user} onOpenProfile={openProfile} onOpenThread={openThread} />}
           {page === 'Profile' && (
-            <Profile handle={profileHandle} user={user} onOpenProfile={openProfile} onOpenThread={openThread} />
+          <Profile handle={profileHandle} user={user} onOpenProfile={openProfile} onOpenThread={openThread} onProfileUpdate={handleLogin} />
           )}
           {page === 'Thread' && (
             <Thread postId={threadId} user={user} onOpenProfile={openProfile} onOpenThread={openThread} onBack={() => setPage('Home')} />

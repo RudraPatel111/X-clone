@@ -1,16 +1,18 @@
-const { users, notifications, counters } = require('../data/store');
+const User = require('../models/User');
+const Notification = require('../models/Notification');
 
-function addNotification(type, from, to, postId = null) {
+async function addNotification(type, from, to, postId = null) {
   if (from === to) return;
-  notifications.push({ id: counters.notification++, type, from, to, postId, createdAt: Date.now() });
+  await Notification.create({ type, from, to, postId });
 }
 
-function notifyMentions(text, from, postId) {
+async function notifyMentions(text, from, postId) {
   const found = text.match(/@(\w+)/g) || [];
   const handles = [...new Set(found.map((m) => m.slice(1).toLowerCase()))];
-  handles.forEach((h) => {
-    if (users.find((u) => u.handle === h)) addNotification('mention', from, h, postId);
-  });
+  for (const handle of handles) {
+    const exists = await User.exists({ handle });
+    if (exists) await addNotification('mention', from, handle, postId);
+  }
 }
 
 module.exports = { addNotification, notifyMentions };
